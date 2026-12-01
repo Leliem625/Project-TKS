@@ -1,0 +1,16 @@
+set_global_assignment -name TOP_LEVEL_ENTITY top
+
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/datapath/building_blocks.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/datapath/alu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/datapath/extend.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/datapath/regfile.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/datapath/datapath.sv
+
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/controller/decoder.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/controller/condlogic.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/controller/controller.sv
+
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/arm.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/imem.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/dmem.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/top.sv

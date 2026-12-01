@@ -1,4 +1,3 @@
-# wave.do - Tin hieu hien thi tren waveform (TV2 chinh sua theo nhu cau)
 add wave -divider "Clock / Reset"
 add wave /tb_top/clk
 add wave /tb_top/reset
@@ -14,6 +13,7 @@ add wave /tb_top/dut/arm/c/ALUControl
 add wave /tb_top/dut/arm/c/MemtoReg
 add wave /tb_top/dut/arm/PCSrc
 add wave -radix bin /tb_top/dut/arm/c/cl/Flags
+add wave /tb_top/dut/arm/c/cl/CondEx
 
 add wave -divider "Datapath"
 add wave -radix hex /tb_top/dut/arm/dp/SrcA
@@ -30,6 +30,10 @@ add wave -radix hex /tb_top/dut/ReadData
 
 add wave -divider "Register File"
 add wave -radix hex /tb_top/dut/arm/dp/rf/rf
+
+add wave -divider "Reference Model (ky vong)"
+add wave -radix hex /tb_top/u_ref/pc
+add wave -radix bin /tb_top/u_ref/nzcv
 
 add wave -divider "Scoreboard"
 add wave -radix unsigned /tb_top/u_sb/n_checked

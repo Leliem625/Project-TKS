@@ -1,8 +1,4 @@
 `timescale 1ns/1ps
-// ============================================================================
-// decoder.sv - Main Decoder + ALU Decoder + PC Logic
-// Sach: HDL Example 7.3 (bang Table 7.2, 7.3)     Phu trach: TV1
-// ============================================================================
 module decoder(input  logic [1:0] Op,
                input  logic [5:0] Funct,
                input  logic [3:0] Rd,
@@ -13,15 +9,37 @@ module decoder(input  logic [1:0] Op,
 
   logic [9:0] controls;
   logic       Branch, ALUOp;
+  always_comb
+    case (Op)
+      2'b00:
+        if (Funct[5]) controls = 10'b00_00_1_0_1_0_0_1;
+        else          controls = 10'b00_00_0_0_1_0_0_1;
+      2'b01:
+        if (Funct[0]) controls = 10'b00_01_1_1_1_0_0_0;
+        else          controls = 10'b10_01_1_1_0_1_0_0;
+      2'b10:          controls = 10'b01_10_1_0_0_0_1_0;
+      default:        controls = 10'bx;
+    endcase
 
-  // TODO: Main Decoder - theo Op (va Funct[5], Funct[0]) sinh ra
-  //   {RegSrc, ImmSrc, ALUSrc, MemtoReg, RegW, MemW, Branch, ALUOp}
-  //   cho: DP immediate, DP register, LDR, STR, B
+  assign {RegSrc, ImmSrc, ALUSrc, MemtoReg,
+          RegW, MemW, Branch, ALUOp} = controls;
 
-  // TODO: ALU Decoder - neu ALUOp = 1, theo Funct[4:1] (cmd):
-  //   ADD -> 00, SUB -> 01, AND -> 10, ORR -> 11
-  //   FlagW[1] = S ; FlagW[0] = S & (ADD hoac SUB)
+  always_comb
+    if (ALUOp) begin
+      case (Funct[4:1])
+        4'b0100: ALUControl = 2'b00;
+        4'b0010: ALUControl = 2'b01;
+        4'b0000: ALUControl = 2'b10;
+        4'b1100: ALUControl = 2'b11;
+        default: ALUControl = 2'bx;
+      endcase
+      FlagW[1] = Funct[0];
+      FlagW[0] = Funct[0] & (ALUControl == 2'b00 | ALUControl == 2'b01);
+    end else begin
+      ALUControl = 2'b00;
+      FlagW      = 2'b00;
+    end
 
-  // TODO: PC Logic - PCS = ((Rd == 15) & RegW) | Branch
+  assign PCS = ((Rd == 4'b1111) & RegW) | Branch;
 
 endmodule

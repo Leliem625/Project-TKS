@@ -1,15 +1,30 @@
 `timescale 1ns/1ps
-// ============================================================================
-// alu.sv - ALU 32 bit: ADD, SUB, AND, ORR + co NZCV
-// Sach: Chuong 5 (Section 5.2.4, Figure 5.17)   Phu trach: TV1
-// ============================================================================
 module alu(input  logic [31:0] a, b,
-           input  logic [1:0]  ALUControl,   // 00 ADD, 01 SUB, 10 AND, 11 ORR
+           input  logic [1:0]  ALUControl,
            output logic [31:0] Result,
-           output logic [3:0]  ALUFlags);    // {N, Z, C, V}
+           output logic [3:0]  ALUFlags);
 
-  // TODO: tinh Result theo ALUControl
-  // TODO: N = bit dau ; Z = ket qua bang 0
-  //       C, V chi co nghia voi ADD / SUB
+  logic        neg, zero, carry, overflow;
+  logic [31:0] condinvb;
+  logic [32:0] sum;
+
+  assign condinvb = ALUControl[0] ? ~b : b;
+  assign sum      = a + condinvb + ALUControl[0];
+
+  always_comb
+    case (ALUControl)
+      2'b00, 2'b01: Result = sum[31:0];
+      2'b10:        Result = a & b;
+      2'b11:        Result = a | b;
+    endcase
+
+  assign neg      = Result[31];
+  assign zero     = (Result == 32'b0);
+  assign carry    = (ALUControl[1] == 1'b0) & sum[32];
+  assign overflow = (ALUControl[1] == 1'b0) &
+                    ~(a[31] ^ b[31] ^ ALUControl[0]) &
+                    (a[31] ^ sum[31]);
+
+  assign ALUFlags = {neg, zero, carry, overflow};
 
 endmodule

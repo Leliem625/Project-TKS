@@ -1,14 +1,13 @@
-# ModelSim
 sim/work/
 sim/transcript
 sim/*.wlf
 sim/*.vstf
 sim/modelsim.ini
-# Quartus
+sim/results/
+quartus/db/
+quartus/incremental_db/
+quartus/output_files/
 db/
 incremental_db/
 output_files/
-# Python
-__pycache__/
-# macOS
 .DS_Store

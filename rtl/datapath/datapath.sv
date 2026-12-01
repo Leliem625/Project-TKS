@@ -1,8 +1,4 @@
 `timescale 1ns/1ps
-// ============================================================================
-// datapath.sv - Duong du lieu: PC, Register File, Extend, ALU, cac MUX
-// Sach: HDL Example 7.5 (hinh Figure 7.13)        Phu trach: TV1
-// ============================================================================
 module datapath(input  logic        clk, reset,
                 input  logic [1:0]  RegSrc,
                 input  logic        RegWrite,
@@ -21,16 +17,20 @@ module datapath(input  logic        clk, reset,
   logic [31:0] ExtImm, SrcA, SrcB, Result;
   logic [3:0]  RA1, RA2;
 
-  // TODO: Next PC logic
-  //   pcmux (PCPlus4 / Result theo PCSrc), pcreg (flopr), PC+4, PC+8
+  mux2  #(32) pcmux(PCPlus4, Result, PCSrc, PCNext);
+  flopr #(32) pcreg(clk, reset, PCNext, PC);
+  adder #(32) pcadd1(PC, 32'b100, PCPlus4);
+  adder #(32) pcadd2(PCPlus4, 32'b100, PCPlus8);
 
-  // TODO: Register file logic
-  //   ra1mux (Rn / 15 theo RegSrc[0]), ra2mux (Rm / Rd theo RegSrc[1])
-  //   regfile rf (...)  -- giu ten instance "rf"
-  //   resmux (ALUResult / ReadData theo MemtoReg)
-  //   extend ext (...)
+  mux2 #(4)   ra1mux(Instr[19:16], 4'b1111, RegSrc[0], RA1);
+  mux2 #(4)   ra2mux(Instr[3:0], Instr[15:12], RegSrc[1], RA2);
+  regfile     rf(clk, RegWrite, RA1, RA2,
+                 Instr[15:12], Result, PCPlus8,
+                 SrcA, WriteData);
+  mux2 #(32)  resmux(ALUResult, ReadData, MemtoReg, Result);
+  extend      ext(Instr[23:0], ImmSrc, ExtImm);
 
-  // TODO: ALU logic
-  //   srcbmux (WriteData / ExtImm theo ALUSrc), alu alu (...)
+  mux2 #(32)  srcbmux(WriteData, ExtImm, ALUSrc, SrcB);
+  alu         alu(SrcA, SrcB, ALUControl, ALUResult, ALUFlags);
 
 endmodule
