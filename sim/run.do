@@ -17,6 +17,7 @@ vlog -sv ../tb/driver.sv ../tb/monitor.sv ../tb/reference_model.sv \
          ../tb/scoreboard.sv ../tb/coverage.sv ../tb/tb_top.sv
 file mkdir results
 
-vsim -voptargs=+acc work.tb_top +TEST=$TEST
-if {![batch_mode]} { do wave.do }
+vsim -suppress 7061 -voptargs=+acc work.tb_top +TEST=$TEST
+if {[catch {batch_mode} bm]} { set bm 0 }
+if {!$bm} { catch {do wave.do} }
 run -all

@@ -20,7 +20,7 @@ file mkdir results
 file delete -force results/summary.txt
 
 foreach t $TESTS {
-  vsim -voptargs=+acc work.tb_top +TEST=$t
+  vsim -suppress 7061 -voptargs=+acc work.tb_top +TEST=$t
   run -all
   quit -sim
 }

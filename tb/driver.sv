@@ -28,7 +28,6 @@ module driver(output logic clk,
     string path;
     int    fd;
     for (int i = 0; i < IMEM_WORDS; i++) tb_top.dut.imem.RAM[i] = 32'h0;
-    for (int i = 0; i < DMEM_WORDS; i++) tb_top.dut.dmem.RAM[i] = 32'h0;
 
     path = {tb_top.tdir, test, "/program.hex"};
     fd = $fopen(path, "r");
@@ -42,11 +41,13 @@ module driver(output logic clk,
 
     path = {tb_top.tdir, test, "/data.hex"};
     fd = $fopen(path, "r");
-    if (fd != 0) begin
-      $fclose(fd);
-      $readmemh(path, tb_top.dut.dmem.RAM, 0, DMEM_WORDS-1);
-      $display("[DRIVER] nap %s", path);
+    if (fd == 0) begin
+      $display("[DRIVER] LOI: khong mo duoc %s", path);
+      $finish;
     end
+    $fclose(fd);
+    $readmemh(path, tb_top.dut.dmem.RAM, 0, DMEM_WORDS-1);
+    $display("[DRIVER] nap %s", path);
     read_config(test);
   endtask
 

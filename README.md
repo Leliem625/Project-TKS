@@ -21,7 +21,7 @@ ARM_Verification/
 ├── tests/<tên_test>/
 │   ├── program.s           chương trình hợp ngữ
 │   ├── program.hex         mã máy → imem
-│   ├── data.hex            dữ liệu ban đầu → dmem (nếu có)
+│   ├── data.hex            dữ liệu ban đầu → dmem (64 word)
 │   └── expect.txt          kết quả kỳ vọng tính tay
 ├── sim/                    run.do  run_all.do  wave.do  memfile.dat
 └── quartus/                project Quartus + memfile.dat + README.md (hướng dẫn Quartus)
@@ -77,4 +77,4 @@ Kết quả: **9/9 PASS** và **coverage 96/96 bin (100%)**.
 ## Ghi chú
 - **Quartus:** xem hướng dẫn chi tiết ở [`quartus/README.md`](quartus/README.md). Tóm tắt: `quartus/arm_single_cycle.qpf` đã khai báo các file trong `rtl/`. `imem.sv` nạp `memfile.dat` (chương trình mẫu của sách) từ thư mục project, nên `quartus/memfile.dat` đã có sẵn. Muốn nạp chương trình khác thì chép `tests/<test>/program.hex` đè lên `memfile.dat`.
 - **Thanh ghi:** register file không có reset, nên mỗi chương trình phải khởi tạo thanh ghi trước khi dùng. Ví dụ `AND R0, R0, #0` ra 0; còn `SUB R0, R0, R0` vẫn ra X.
-- **Viết test mới:** tạo `tests/test_xxx/program.hex` (mỗi dòng 1 lệnh hex, kết thúc bằng `EAFFFFFE` = `done: B done`). Thêm `data.hex` và `expect.txt` nếu cần, theo mẫu các test có sẵn. Rồi chạy `do run.do test_xxx`.
+- **Viết test mới:** tạo `tests/test_xxx/program.hex` (mỗi dòng 1 lệnh hex, kết thúc bằng `EAFFFFFE` = `done: B done`). Thêm `data.hex` (64 dòng, có thể toàn 0) và `expect.txt` (nếu cần), theo mẫu các test có sẵn. Rồi chạy `do run.do test_xxx`.

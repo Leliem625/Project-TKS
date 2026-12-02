@@ -76,7 +76,7 @@ Testbench **đã được khai báo sẵn** trong `arm_single_cycle.qsf`: test b
 
 Gõ vào Transcript:
 ```
-vsim -voptargs=+acc work.tb_top +TEST=test_branch
+vsim -suppress 7061 -voptargs=+acc work.tb_top +TEST=test_branch
 do ../../../sim/wave.do
 run -all
 ```
@@ -84,6 +84,7 @@ Thay `test_branch` bằng tên bất kỳ thư mục nào trong `tests/`.
 
 **Ghi chú**
 - Quartus chạy ModelSim trong thư mục `quartus/simulation/modelsim/`. Testbench tự tìm thư mục `tests/` (thử `../tests/`, rồi `../../../tests/`…). Nếu không tạo được `results/`, file kết quả được ghi ngay trong thư mục đang chạy.
+- Nếu ModelSim báo lỗi `(vopt-7061)` hoặc `(vsim-7061) Variable 'RAM' driven in an always_ff block…`: đây là do testbench nạp `data.hex` thẳng vào `dmem`. Gõ lệnh ở Bước 3 với thêm `-suppress 7061`: `vsim -suppress 7061 -voptargs=+acc work.tb_top +TEST=test_add_sub` (`run.do` trong `sim/` đã có sẵn cờ này).
 - **Không** thêm các file `tb/*.sv` bằng *Project → Add Files*. Như vậy Quartus sẽ đem testbench đi tổng hợp và báo lỗi. Testbench chỉ được khai báo trong mục Test Benches như trên.
 
 ## 7. Mô phỏng riêng (không qua Quartus)
