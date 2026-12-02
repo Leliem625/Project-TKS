@@ -76,9 +76,15 @@ module coverage;
     imm   = t.instr[25];
 
     if (c == 4'hE) hit("cond.AL");
-    else if (c < 4'hE) hit({"cond.", cond_name(c), t.cond_pass ? "_true" : "_false"});
+    else if (c < 4'hE) begin
+      if (t.cond_pass) hit({"cond.", cond_name(c), "_true"});
+      else             hit({"cond.", cond_name(c), "_false"});
+    end
 
-    if (t.kind == K_B && c == 4'h0) hit(t.cond_pass ? "branch.BEQ_taken" : "branch.BEQ_not_taken");
+    if (t.kind == K_B && c == 4'h0) begin
+      if (t.cond_pass) hit("branch.BEQ_taken");
+      else             hit("branch.BEQ_not_taken");
+    end
 
     if (t.kind != K_B && t.kind != K_BL &&
         (t.instr[19:16] == 4'd15 || (!imm && t.instr[3:0] == 4'd15 && t.kind != K_LDR && t.kind != K_STR)))
@@ -94,14 +100,17 @@ module coverage;
       K_LDR: hit("instr.LDR");
       K_STR: hit("instr.STR");
       K_B:   begin
-               hit(c == 4'h0 ? "instr.BEQ" : "instr.B");
-               hit(t.instr[23] ? "branch.backward" : "branch.forward");
+               if (c == 4'h0)    hit("instr.BEQ");
+               else              hit("instr.B");
+               if (t.instr[23])  hit("branch.backward");
+               else              hit("branch.forward");
              end
       default: ;
     endcase
 
     if (is_dp) begin
-      hit({"src2.", kind_name(t.kind), imm ? "_imm" : "_reg"});
+      if (imm) hit({"src2.", kind_name(t.kind), "_imm"});
+      else     hit({"src2.", kind_name(t.kind), "_reg"});
       if (t.instr[20]) hit({"setflags.", kind_name(t.kind), "S"});
       if (t.kind == K_ADD || t.kind == K_SUB)
         hit($sformatf("alu.%s_C%0dV%0d", kind_name(t.kind), t.alu_nzcv[1], t.alu_nzcv[0]));
@@ -155,7 +164,7 @@ module coverage;
     int fd, covered;
     covered = 0;
     for (int k = 0; k < nbins; k++) if (hits[k] > 0) covered++;
-    $display("  coverage (test nay) : %0d / %0d bin = %0d%%   -> sim/%s/%s_coverage.txt",
+    $display("  coverage (test nay) : %0d / %0d bin = %0d%%   -> %s/%s_coverage.txt",
              covered, nbins, covered * 100 / nbins, tb_top.outdir, test);
     fd = $fopen({tb_top.outdir, "/", test, "_coverage.txt"}, "w");
     if (fd == 0) return;

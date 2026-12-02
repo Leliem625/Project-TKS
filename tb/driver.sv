@@ -30,7 +30,7 @@ module driver(output logic clk,
     for (int i = 0; i < IMEM_WORDS; i++) tb_top.dut.imem.RAM[i] = 32'h0;
     for (int i = 0; i < DMEM_WORDS; i++) tb_top.dut.dmem.RAM[i] = 32'h0;
 
-    path = {"../tests/", test, "/program.hex"};
+    path = {tb_top.tdir, test, "/program.hex"};
     fd = $fopen(path, "r");
     if (fd == 0) begin
       $display("[DRIVER] LOI: khong mo duoc %s  (sai ten test, hoac khong chay tu thu muc sim/)", path);
@@ -40,7 +40,7 @@ module driver(output logic clk,
     $readmemh(path, tb_top.dut.imem.RAM, 0, IMEM_WORDS-1);
     $display("[DRIVER] nap %s", path);
 
-    path = {"../tests/", test, "/data.hex"};
+    path = {tb_top.tdir, test, "/data.hex"};
     fd = $fopen(path, "r");
     if (fd != 0) begin
       $fclose(fd);
@@ -53,7 +53,7 @@ module driver(output logic clk,
   task automatic read_config(input string test);
     int    fd, a, b, n;
     string line, key;
-    fd = $fopen({"../tests/", test, "/expect.txt"}, "r");
+    fd = $fopen({tb_top.tdir, test, "/expect.txt"}, "r");
     if (fd == 0) return;
     while (!$feof(fd)) begin
       line = "";

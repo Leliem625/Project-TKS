@@ -87,7 +87,7 @@ package tb_pkg;
 
   function automatic string disasm(input logic [31:0] i);
     logic [3:0]  k;
-    string       c, src2, sfx, sgn;
+    string       c, src2, sfx, sgn, sh;
     logic [31:0] imm, off;
     k = classify(i);
     c = cond_name(i[31:28]);
@@ -100,10 +100,15 @@ package tb_pkg;
           src2 = $sformatf("#%0d", imm);
         end else if (i[11:4] == 8'b0)
           src2 = $sformatf("R%0d", i[3:0]);
-        else
-          src2 = $sformatf("R%0d, %s #%0d", i[3:0],
-                           i[6:5] == 0 ? "LSL" : i[6:5] == 1 ? "LSR" : i[6:5] == 2 ? "ASR" : "ROR",
-                           i[11:7]);
+        else begin
+          case (i[6:5])
+            2'b00:   sh = "LSL";
+            2'b01:   sh = "LSR";
+            2'b10:   sh = "ASR";
+            default: sh = "ROR";
+          endcase
+          src2 = $sformatf("R%0d, %s #%0d", i[3:0], sh, i[11:7]);
+        end
         if (k == K_CMP)
           return $sformatf("CMP%s R%0d, %s", c, i[19:16], src2);
         sfx = "";

@@ -53,11 +53,43 @@ set_instance_assignment -name VIRTUAL_PIN ON -to DataAdr[*]
 
 Sau đó gán chân bằng **Assignments → Pin Planner**, rồi nạp bằng **Tools → Programmer**: chọn USB-Blaster và file `.sof` trong `output_files/`.
 
-## 6. Mô phỏng
-Mô phỏng vẫn chạy ModelSim **riêng** trong thư mục `sim/` (xem `README.md` ở thư mục gốc):
+## 6. Mô phỏng bằng ModelSim mở từ Quartus
+
+Testbench **đã được khai báo sẵn** trong `arm_single_cycle.qsf`: test bench tên `tb_top`, instance `dut`, 7 file trong `../tb/` theo đúng thứ tự (`tb_pkg.sv` đứng đầu). Bạn chỉ cần chọn trình mô phỏng rồi chạy.
+
+**Bước 1: chọn ModelSim** (làm một lần)
+- Vào **Assignments → Settings → EDA Tool Settings → Simulation**.
+- Ở **Tool name**, chọn bản ModelSim đi kèm Quartus của bạn:
+  - `ModelSim-Altera`, hoặc
+  - `ModelSim-Intel FPGA Starter Edition`, hoặc
+  - `Questa Intel FPGA` (Quartus 21 trở lên).
+- **Format for output netlist**: `SystemVerilog HDL`.
+- Ở mục **NativeLink settings**, kiểm tra đã chọn **Compile test bench: `tb_top`**. Bấm **Test Benches…** sẽ thấy `tb_top` với 7 file.
+- Nếu Quartus chưa biết ModelSim nằm ở đâu: **Tools → Options → EDA Tool Options**, điền đường dẫn thư mục chứa `vsim.exe`, ví dụ `C:/intelFPGA_lite/20.1/modelsim_ase/win32aloem`.
+
+**Bước 2: chạy**
+- Bấm **Processing → Start → Start Analysis & Elaboration** (Ctrl+K) một lần.
+- Bấm **Tools → Run Simulation Tool → RTL Simulation**.
+- Quartus mở ModelSim, biên dịch RTL và testbench, rồi chạy **test_add_sub** (test mặc định). Kết quả PASS/FAIL hiện trong cửa sổ Transcript. Mô phỏng dừng bằng `$stop` để bạn xem waveform.
+
+**Bước 3: chạy test khác ngay trong cửa sổ ModelSim vừa mở**
+
+Gõ vào Transcript:
+```
+vsim -voptargs=+acc work.tb_top +TEST=test_branch
+do ../../../sim/wave.do
+run -all
+```
+Thay `test_branch` bằng tên bất kỳ thư mục nào trong `tests/`.
+
+**Ghi chú**
+- Quartus chạy ModelSim trong thư mục `quartus/simulation/modelsim/`. Testbench tự tìm thư mục `tests/` (thử `../tests/`, rồi `../../../tests/`…). Nếu không tạo được `results/`, file kết quả được ghi ngay trong thư mục đang chạy.
+- **Không** thêm các file `tb/*.sv` bằng *Project → Add Files*. Như vậy Quartus sẽ đem testbench đi tổng hợp và báo lỗi. Testbench chỉ được khai báo trong mục Test Benches như trên.
+
+## 7. Mô phỏng riêng (không qua Quartus)
+Bạn vẫn có thể chạy ModelSim **riêng** trong thư mục `sim/` (xem `README.md` ở thư mục gốc):
 ```
 cd sim
 do run.do test_branch
 do run_all.do
 ```
-Cách này đơn giản hơn chạy ModelSim từ trong Quartus (NativeLink), và testbench đã được viết sẵn cho cách này.

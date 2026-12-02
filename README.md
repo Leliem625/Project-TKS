@@ -38,7 +38,17 @@ do run_all.do              ;# chạy tất cả 9 test + bảng tổng kết
 ```
 Không mở giao diện: `vsim -c -do "do run_all.do; quit -f"`
 
-Kết quả nằm trong `sim/results/`:
+## Chạy trên macOS / Linux (Icarus Verilog, không cần ModelSim)
+
+Trong Terminal (không phải ModelSim):
+```
+cd ARM_Verification/sim
+./run.sh                   # chạy test_add_sub
+./run.sh test_branch       # chạy 1 test
+./run.sh all               # chạy tất cả 9 test + bảng tổng kết
+```
+
+Kết quả (cả hai cách) nằm trong `sim/results/`:
 - `summary.txt`: mỗi test 1 dòng PASS/FAIL;
 - `<test>_trace.log`: từng lệnh CPU đã chạy (PC, mã lệnh, hợp ngữ, NZCV, thanh ghi/bộ nhớ được ghi);
 - `<test>_coverage.txt`: coverage của test đó.

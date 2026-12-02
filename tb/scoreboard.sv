@@ -65,7 +65,7 @@ module scoreboard;
     int          fd, n;
     string       line, key;
     logic [31:0] a, v, d;
-    fd = $fopen({"../tests/", test, "/expect.txt"}, "r");
+    fd = $fopen({tb_top.tdir, test, "/expect.txt"}, "r");
     if (fd == 0) return;
     while (!$feof(fd)) begin
       line = "";
@@ -97,7 +97,8 @@ module scoreboard;
   task automatic report(input string test, input int cycles, input string why_stop);
     int    fd;
     string verdict;
-    verdict = (n_fail == 0 && n_checked > 0) ? "PASS" : "FAIL";
+    if (n_fail == 0 && n_checked > 0) verdict = "PASS";
+    else                              verdict = "FAIL";
     $display("");
     $display("==================================================================");
     $display("  TEST %-22s : %s", test, verdict);
@@ -105,7 +106,7 @@ module scoreboard;
     $display("  ky vong @expect    : %0d dong", n_expect);
     $display("  so loi             : %0d", n_fail);
     if (n_fail) $display("  loi dau tien       : %s", first_err);
-    $display("  log tung lenh      : sim/%s/%s_trace.log", tb_top.outdir, test);
+    $display("  log tung lenh      : %s/%s_trace.log", tb_top.outdir, test);
     $display("==================================================================");
     fd = $fopen({tb_top.outdir, "/summary.txt"}, "a");
     if (fd != 0) begin

@@ -16,8 +16,8 @@ module reference_model;
     for (int i = 0; i < IMEM_WORDS; i++) imem[i] = 32'h0;
     for (int i = 0; i < DMEM_WORDS; i++) dmem[i] = 32'h0;
     for (int i = 0; i < 15; i++)         R[i]    = 32'hx;
-    $readmemh({"../tests/", test, "/program.hex"}, imem);
-    path = {"../tests/", test, "/data.hex"};
+    $readmemh({tb_top.tdir, test, "/program.hex"}, imem);
+    path = {tb_top.tdir, test, "/data.hex"};
     fd = $fopen(path, "r");
     if (fd != 0) begin
       $fclose(fd);

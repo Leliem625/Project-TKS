@@ -22,10 +22,36 @@ module tb_top;
 
   string   test_name;
   string   outdir;
+  string   tdir;
   string   why_stop;
   cpu_tr_t dut_tr, exp_tr;
   int      n_instr, cycles;
   bit      verbose, did_reset;
+
+  task automatic find_tests_dir();
+    string cand [0:3];
+    int    fd;
+    cand[0] = "../tests/";
+    cand[1] = "../../../tests/";
+    cand[2] = "../../tests/";
+    cand[3] = "tests/";
+    tdir = cand[0];
+    for (int k = 0; k < 4; k++) begin
+      fd = $fopen({cand[k], test_name, "/program.hex"}, "r");
+      if (fd != 0) begin
+        $fclose(fd);
+        tdir = cand[k];
+        break;
+      end
+    end
+  endtask
+
+  task automatic check_outdir();
+    int fd;
+    fd = $fopen({outdir, "/summary.txt"}, "a");
+    if (fd == 0) outdir = ".";
+    else $fclose(fd);
+  endtask
 
   task automatic do_reset(input int n);
     u_drv.assert_reset();
@@ -40,6 +66,8 @@ module tb_top;
   initial begin
     if (!$value$plusargs("TEST=%s", test_name)) test_name = "test_add_sub";
     if (!$value$plusargs("OUTDIR=%s", outdir)) outdir = "results";
+    if (!$value$plusargs("TESTDIR=%s", tdir)) find_tests_dir();
+    check_outdir();
     verbose = $test$plusargs("VERBOSE");
     if ($test$plusargs("VCD")) begin
       $dumpfile({outdir, "/", test_name, ".vcd"});
@@ -102,10 +130,12 @@ module tb_top;
     u_cov.report(test_name);
     u_mon.close_log();
 
-`ifdef MODELSIM
-    $stop;
-`else
+`ifdef __ICARUS__
     $finish;
+`elsif VERILATOR
+    $finish;
+`else
+    $stop;
 `endif
   end
 
