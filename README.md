@@ -23,7 +23,7 @@ ARM_Verification/
 │   ├── program.hex         mã máy → imem
 │   ├── data.hex            dữ liệu ban đầu → dmem (64 word)
 │   └── expect.txt          kết quả kỳ vọng tính tay
-├── sim/                    run.do  run_all.do  wave.do  memfile.dat
+├── sim/                    run.do  wave.do  view.do  memfile.dat
 └── quartus/                project Quartus + memfile.dat + README.md (hướng dẫn Quartus)
 ```
 
@@ -32,11 +32,11 @@ ARM_Verification/
 Trong cửa sổ Transcript của ModelSim:
 ```
 cd C:/duong_dan/ARM_Verification/sim
-do run.do                  ;# chạy test_add_sub, hiện waveform
-do run.do test_branch      ;# chạy 1 test bất kỳ (tên thư mục trong tests/)
-do run_all.do              ;# chạy tất cả 9 test + bảng tổng kết
+do run.do                  ;# chạy TẤT CẢ 9 test + bảng tổng kết, lưu waveform từng test
+do run.do test_branch      ;# chỉ chạy 1 test (tên thư mục trong tests/)
+do view.do test_branch     ;# mở lại waveform đã lưu của 1 test
 ```
-Không mở giao diện: `vsim -c -do "do run_all.do; quit -f"`
+Không mở giao diện: `vsim -c -do "do run.do; quit -f"`
 
 ## Chạy trên macOS / Linux (Icarus Verilog, không cần ModelSim)
 
@@ -52,6 +52,7 @@ Kết quả (cả hai cách) nằm trong `sim/results/`:
 - `summary.txt`: mỗi test 1 dòng PASS/FAIL;
 - `<test>_trace.log`: từng lệnh CPU đã chạy (PC, mã lệnh, hợp ngữ, NZCV, thanh ghi/bộ nhớ được ghi);
 - `<test>_coverage.txt`: coverage của test đó.
+- `waveforms/<test>.wlf`: waveform của từng test (chỉ ModelSim, do `run.do` tạo). Xem bằng `do view.do <test>`.
 
 Một test **PASS** khi thỏa cả ba điều kiện:
 1. mọi lệnh khớp reference model;

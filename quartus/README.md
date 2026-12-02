@@ -79,6 +79,7 @@ Gõ vào Transcript:
 vsim -suppress 7061 -voptargs=+acc work.tb_top +TEST=test_branch
 do ../../../sim/wave.do
 run -all
+wave zoom full
 ```
 Thay `test_branch` bằng tên bất kỳ thư mục nào trong `tests/`.
 
@@ -91,6 +92,6 @@ Thay `test_branch` bằng tên bất kỳ thư mục nào trong `tests/`.
 Bạn vẫn có thể chạy ModelSim **riêng** trong thư mục `sim/` (xem `README.md` ở thư mục gốc):
 ```
 cd sim
-do run.do test_branch
-do run_all.do
+do run.do               ;# chạy tất cả 9 test
+do run.do test_branch   ;# chạy 1 test
 ```

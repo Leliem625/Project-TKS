@@ -120,7 +120,7 @@ Mỗi test case ghi: **ID, mục tiêu, dữ liệu vào, chuỗi lệnh, kết 
 
 ## CHƯƠNG 5. KẾT QUẢ MÔ PHỎNG *(sản phẩm 4: .do, log, waveform, coverage)*
 ### 5.1 Hướng dẫn chạy lại
-- Tóm tắt `cd sim` → `do run_all.do` (chi tiết trong README.md).
+- Tóm tắt `cd sim` → `do run.do` (chi tiết trong README.md).
 ### 5.2 Kết quả PASS/FAIL
 | Test | Số lệnh | Số lỗi | Kết quả |
 |---|---|---|---|
@@ -166,7 +166,7 @@ Mức độ hoàn thành so với tiêu chí nghiệm thu tối thiểu (Phần 
 
 | Tiêu chí nghiệm thu | Đạt? | Bằng chứng |
 |---|---|---|
-| Chạy lại được từ hướng dẫn | | README, run_all.do |
+| Chạy lại được từ hướng dẫn | | README, run.do |
 | Kiểm tra đủ 7 lệnh | | coverage instr.* |
 | BEQ taken / not-taken | | branch.BEQ_* |
 | Kiểm tra LD/ST | | test_memory |
