@@ -2,7 +2,9 @@
 # DESIGN VERIFICATION OF AN ARM SINGLE-CYCLE PROCESSOR
 
 **Học phần:** Thiết kế số và vi xử lý
-**Nhóm:** ...  **Thành viên:** ...  **GVHD:** ...
+**Sinh viên thực hiện:** ...  **MSSV:** ...  **Lớp:** ...
+**Giảng viên hướng dẫn:** ...
+**Loại báo cáo:** Báo cáo cá nhân
 **Công cụ:** SystemVerilog, ModelSim Intel FPGA 10.5b, Quartus
 
 ---
@@ -23,10 +25,9 @@
 - Không thuộc phạm vi: Multicycle, Pipelined.
 ### 1.3 Công cụ và môi trường
 - ModelSim 10.5b, không dùng UVM; Quartus dùng để tổng hợp.
-### 1.4 Phân công nhóm
-| Thành viên | Công việc |
-|---|---|
-| | |
+### 1.4 Phạm vi công việc cá nhân
+- Liệt kê các phần do bản thân thực hiện: phân tích, test plan, các khối testbench, test case, chạy mô phỏng, debug.
+- Liệt kê các file mình viết hoặc chỉnh sửa.
 
 ---
 
@@ -155,6 +156,23 @@ Mỗi test case ghi: **ID, mục tiêu, dữ liệu vào, chuỗi lệnh, kết 
 - Random constrained test, SVA assertion, covergroup (bản ModelSim đầy đủ), UVM, mở rộng sang multicycle/pipeline.
 
 ---
+
+## CHƯƠNG 7. ĐÁNH GIÁ CÁ NHÂN
+### 7.1 Kiến thức thu được
+- Hiểu sâu hơn về datapath/controller và tư duy kiểm chứng: stimulus, reference, so sánh, coverage.
+### 7.2 Khó khăn gặp phải và cách vượt qua
+### 7.3 Tự đánh giá
+Mức độ hoàn thành so với tiêu chí nghiệm thu tối thiểu (Phần V.4 của đề):
+
+| Tiêu chí nghiệm thu | Đạt? | Bằng chứng |
+|---|---|---|
+| Chạy lại được từ hướng dẫn | | README, run_all.do |
+| Kiểm tra đủ 7 lệnh | | coverage instr.* |
+| BEQ taken / not-taken | | branch.BEQ_* |
+| Kiểm tra LD/ST | | test_memory |
+| Có chương trình tích hợp | | test_integration |
+| Scoreboard tự động PASS/FAIL | | summary.txt |
+| Có log / waveform / coverage | | results/ |
 
 ## KẾT LUẬN
 
