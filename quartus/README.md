@@ -89,7 +89,7 @@ Thay `test_branch` bằng tên bất kỳ thư mục nào trong `tests/`.
 - **Không** thêm các file `tb/*.sv` bằng *Project → Add Files*. Như vậy Quartus sẽ đem testbench đi tổng hợp và báo lỗi. Testbench chỉ được khai báo trong mục Test Benches như trên.
 
 ## 7. Mô phỏng riêng (không qua Quartus)
-Bạn vẫn có thể chạy ModelSim **riêng** trong thư mục `sim/` (xem `README.md` ở thư mục gốc):
+Bạn vẫn có thể chạy ModelSim **riêng** trong thư mục `sim/` (xem `README_RUN.md` ở thư mục gốc):
 ```
 cd sim
 do run.do               ;# chạy tất cả 9 test
