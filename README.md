@@ -1,81 +1,139 @@
-# ARM Single-Cycle – Design Verification
+# Hướng dẫn chạy project ARM Single-Cycle Verification
 
-Project cuối kỳ môn Thiết kế số và Vi xử lý. Đối tượng kiểm chứng là CPU ARM single-cycle trong sách Harris & Harris, Chương 7. CPU hỗ trợ các lệnh ADD, SUB, AND, ORR (có S và điều kiện), LDR, STR và B/BEQ.
+Project kiểm chứng CPU ARM single-cycle (Harris & Harris, Chương 7) bằng testbench SystemVerilog theo mô hình Driver – Monitor – Reference Model – Scoreboard. Chạy trên **Windows** với **ModelSim Intel FPGA 10.5b**.
 
-## Cấu trúc
+## 1. Yêu cầu
+- Windows có cài **ModelSim Intel FPGA Starter Edition 10.5b** (đi kèm Quartus Prime Lite), hoặc bản ModelSim đầy đủ.
+- Không cần cài thêm gì khác.
 
+## 2. Lấy project về máy
+Chọn một trong hai cách:
+
+**Cách 1 – Git:**
 ```
-ARM_Verification/
-├── rtl/                    CPU (HDL Example 7.1–7.15)
-│   ├── top.sv  arm.sv  imem.sv  dmem.sv
-│   ├── controller/         controller.sv  decoder.sv  condlogic.sv
-│   └── datapath/           datapath.sv  alu.sv  regfile.sv  extend.sv  building_blocks.sv
-├── tb/                     Testbench
-│   ├── tb_pkg.sv           hằng số, struct transaction, hàm dịch ngược lệnh
-│   ├── tb_top.sv           nối DUT với các khối, vòng lặp so sánh từng lệnh
-│   ├── driver.sv           clock, reset, nạp chương trình vào imem/dmem
-│   ├── monitor.sv          lấy mẫu tín hiệu DUT ở cạnh xuống, ghi log
-│   ├── reference_model.sv  mô hình tập lệnh ARM độc lập với RTL
-│   ├── scoreboard.sv       so sánh DUT với model, báo PASS/FAIL
-│   └── coverage.sv         functional coverage (96 bin)
-├── tests/<tên_test>/
-│   ├── program.s           chương trình hợp ngữ
-│   ├── program.hex         mã máy → imem
-│   ├── data.hex            dữ liệu ban đầu → dmem (64 word)
-│   └── expect.txt          kết quả kỳ vọng tính tay
-├── sim/                    run.do  wave.do  view.do  memfile.dat
-└── quartus/                project Quartus + memfile.dat + README.md (hướng dẫn Quartus)
+git clone https://github.com/Leliem625/Project-TKS.git C:/Project-TKS
 ```
 
-## Chạy mô phỏng (ModelSim)
+**Cách 2 – File ZIP:** trên trang GitHub bấm **Code → Download ZIP**, giải nén ra `C:/`.
 
-Trong cửa sổ Transcript của ModelSim:
-```
-cd C:/duong_dan/ARM_Verification/sim
-do run.do                  ;# chạy TẤT CẢ 9 test + bảng tổng kết, lưu waveform từng test
-do run.do test_branch      ;# chỉ chạy 1 test (tên thư mục trong tests/)
-do view.do test_branch     ;# mở lại waveform đã lưu của 1 test
-```
-Không mở giao diện: `vsim -c -do "do run.do; quit -f"`
+Đặt thư mục ở đường dẫn **không có dấu tiếng Việt và không có dấu cách**, ví dụ `C:/Project-TKS`. Không đặt trong OneDrive hoặc thư mục có tên như `Tài liệu`, `Máy tính`.
 
-## Chạy trên macOS / Linux (Icarus Verilog, không cần ModelSim)
-
-Trong Terminal (không phải ModelSim):
+Cấu trúc cần thấy sau khi lấy về:
 ```
-cd ARM_Verification/sim
-./run.sh                   # chạy test_add_sub
-./run.sh test_branch       # chạy 1 test
-./run.sh all               # chạy tất cả 9 test + bảng tổng kết
+Project-TKS/
+├── rtl/      CPU cần kiểm chứng
+├── tb/       testbench
+├── tests/    9 chương trình test
+├── sim/      run.do, wave.do, view.do, memfile.dat   <- chạy ở đây
+└── quartus/  project Quartus (tùy chọn)
 ```
 
-Kết quả (cả hai cách) nằm trong `sim/results/`:
-- `summary.txt`: mỗi test 1 dòng PASS/FAIL;
-- `<test>_trace.log`: từng lệnh CPU đã chạy (PC, mã lệnh, hợp ngữ, NZCV, thanh ghi/bộ nhớ được ghi);
-- `<test>_coverage.txt`: coverage của test đó.
-- `waveforms/<test>.wlf`: waveform của từng test (chỉ ModelSim, do `run.do` tạo). Xem bằng `do view.do <test>`.
+## 3. Mở ModelSim và chuyển vào thư mục `sim`
+1. Mở **ModelSim - Intel FPGA Starter Edition 10.5b** từ menu Start.
+2. Trong cửa sổ **Transcript** (khung dưới cùng), gõ:
+   ```
+   cd C:/Project-TKS/sim
+   ```
+   Hoặc dùng menu **File → Change Directory…** và chọn thư mục `sim`.
+3. Kiểm tra lại bằng lệnh `pwd`. Kết quả phải kết thúc bằng `/sim`.
+
+Lưu ý: đường dẫn dùng dấu `/`, **không** dùng `\`. Nếu đường dẫn có dấu cách thì bọc trong ngoặc nhọn: `cd {C:/My Folder/Project-TKS/sim}`.
+
+## 4. Chạy toàn bộ 9 test
+Gõ vào Transcript:
+```
+do run.do
+```
+Script `run.do` tự làm lần lượt:
+1. tạo thư viện `work`, biên dịch RTL (`rtl/`) và testbench (`tb/`);
+2. xóa bảng kết quả của lần chạy trước;
+3. chạy 9 test: `test_book`, `test_add_sub`, `test_logic`, `test_memory`, `test_branch`, `test_cond`, `test_pc`, `test_reset`, `test_integration`;
+4. lưu waveform của từng test vào `results/waveforms/`;
+5. in bảng tổng kết PASS/FAIL ở cuối Transcript.
+
+Toàn bộ chỉ mất vài giây. Sau khi chạy xong, cửa sổ **Wave** hiện dạng sóng của test cuối (`test_integration`).
+
+### Kết quả mong đợi
+Cuối Transcript phải có bảng sau (ModelSim tự thêm dấu `#` ở đầu mỗi dòng):
+```
+======================= TONG KET =======================
+PASS  test_book              lenh=20    expect=9   loi=0    gap lenh done: B done
+PASS  test_add_sub           lenh=44    expect=24  loi=0    gap lenh done: B done
+PASS  test_logic             lenh=31    expect=20  loi=0    gap lenh done: B done
+PASS  test_memory            lenh=49    expect=32  loi=0    gap lenh done: B done
+PASS  test_branch            lenh=53    expect=9   loi=0    gap lenh done: B done
+PASS  test_cond              lenh=135   expect=12  loi=0    gap lenh done: B done
+PASS  test_pc                lenh=16    expect=11  loi=0    gap lenh done: B done
+PASS  test_reset             lenh=20    expect=9   loi=0    gap lenh done: B done
+PASS  test_integration       lenh=103   expect=18  loi=0    gap lenh done: B done
+```
+Ý nghĩa các cột:
+- `lenh`: số lệnh CPU đã chạy và đã được so sánh với Reference Model;
+- `expect`: số giá trị tính tay trong `tests/<test>/expect.txt` đã được kiểm tra;
+- `loi`: số lỗi, phải bằng 0;
+- cột cuối: lý do dừng. `gap lenh done: B done` nghĩa là chương trình đã chạy hết.
+
+Kéo Transcript lên sẽ thấy khối kết quả riêng của từng test, ví dụ:
+```
+==================================================================
+  TEST test_add_sub           : PASS
+  so lenh da so sanh : 44   (chu ky: 44, dung vi: gap lenh done: B done)
+  ky vong @expect    : 24 dong
+  so loi             : 0
+  log tung lenh      : results/test_add_sub_trace.log
+==================================================================
+  coverage (test nay) : 60 / 96 bin = 62%   -> results/test_add_sub_coverage.txt
+```
+Sau mỗi test, ModelSim in thêm dòng `** Note: $stop` và `Break in Module tb_top`. Đây là **bình thường**: testbench dùng `$stop` để giữ mô phỏng cho việc xem waveform, sau đó `run.do` tự chuyển sang test kế tiếp.
+
+## 5. Chạy một test riêng
+```
+do run.do test_branch
+```
+Thay `test_branch` bằng tên một thư mục bất kỳ trong `tests/`. Bảng tổng kết lúc này chỉ có 1 dòng của test vừa chạy.
+
+## 6. Xem waveform
+- Ngay sau `do run.do`, cửa sổ Wave hiện test cuối cùng đã chạy.
+- Mở lại waveform đã lưu của một test khác, không cần chạy lại mô phỏng:
+  ```
+  do view.do test_memory
+  ```
+- Các tín hiệu được thêm sẵn (theo `sim/wave.do`): clk, reset, PC, Instr, tín hiệu điều khiển (RegWrite, ALUSrc, ALUControl, MemtoReg, PCSrc, Flags, CondEx), SrcA, SrcB, ALUResult, Result, PCNext, MemWrite, DataAdr, WriteData, ReadData, register file, PC và cờ của Reference Model, số lệnh đã so sánh và số lỗi của Scoreboard.
+- Nếu sóng chỉ hiện vài chu kỳ: bấm **Zoom Full** trên thanh công cụ Wave, hoặc gõ `wave zoom full`.
+
+## 7. Kết quả được lưu ở đâu
+Tất cả nằm trong `sim/results/` (thư mục tự sinh):
+
+| File | Nội dung |
+|---|---|
+| `summary.txt` | bảng PASS/FAIL của lần chạy `do run.do` gần nhất, mỗi test 1 dòng |
+| `<test>_trace.log` | log từng lệnh CPU đã chạy: PC, mã lệnh, hợp ngữ, cờ NZCV, thanh ghi hoặc ô nhớ được ghi, PC kế tiếp |
+| `<test>_coverage.txt` | số lần trúng của 96 bin coverage trong test đó |
+| `waveforms/<test>.wlf` | waveform của test đó, mở bằng `do view.do <test>` |
 
 Một test **PASS** khi thỏa cả ba điều kiện:
-1. mọi lệnh khớp reference model;
-2. thanh ghi R0–R14, bộ nhớ và cờ NZCV cuối test khớp;
+1. mọi lệnh khớp Reference Model (PC, lệnh, cờ, thanh ghi được ghi, ô nhớ được ghi, PC kế tiếp);
+2. thanh ghi R0–R14, toàn bộ 64 ô bộ nhớ dữ liệu và cờ NZCV cuối test khớp Reference Model;
 3. mọi giá trị trong `expect.txt` khớp.
 
-## Các test
+## 8. Chạy không mở giao diện (tùy chọn)
+Mở **Command Prompt** (cần thư mục chứa `vsim.exe` nằm trong PATH), rồi gõ:
+```
+cd C:\Project-TKS\sim
+vsim -c -do "do run.do; quit -f"
+```
+Kết quả in ra ngay trong Command Prompt; waveform vẫn được lưu vào `results/waveforms/`.
 
-| Test | Kiểm tra |
+## 9. Xử lý sự cố
+| Hiện tượng | Cách xử lý |
 |---|---|
-| test_book | Chương trình mẫu của sách (Figure 7.60): ghi 7 vào địa chỉ 100 |
-| test_add_sub | ADD/SUB: thanh ghi, số tức thời, 0, bằng nhau, số âm, tràn; 9 trường hợp cờ NZCV |
-| test_logic | AND/ORR: bit xen kẽ, toàn 0/toàn 1; ANDS/ORRS chỉ đổi N, Z |
-| test_memory | LDR/STR: word đầu/cuối, đọc sau ghi, ghi đè, có điều kiện, offset lớn |
-| test_branch | BEQ nhảy / không nhảy, B, nhánh tới / lùi, vòng lặp |
-| test_cond | Cả 15 mã điều kiện ở 5 trạng thái cờ |
-| test_pc | R15 = PC + 8, ghi vào PC, LDR PC |
-| test_reset | Reset giữa chừng: PC = 0, cờ = 0, thanh ghi và bộ nhớ giữ nguyên |
-| test_integration | Chương trình xử lý mảng dùng đủ 7 lệnh |
+| `couldn't change working directory` khi `cd` | Đổi `\` thành `/`; bọc đường dẫn có dấu cách trong `{ }`; hoặc chuyển project ra đường dẫn không dấu như `C:/Project-TKS`. |
+| `'do' is not recognized…` | Lệnh `do` phải gõ trong cửa sổ **Transcript** của ModelSim, không gõ trong Command Prompt. |
+| `couldn't read file "run.do"` | Chưa `cd` vào thư mục `sim`. Gõ `pwd` để kiểm tra. |
+| `[DRIVER] LOI: khong mo duoc ../tests/...` | Sai tên test, hoặc không chạy từ thư mục `sim`. |
+| Lỗi `(vsim-7061)` khi tự gõ lệnh `vsim` | Thêm cờ `-suppress 7061` như trong `run.do`. Lỗi này xuất hiện vì testbench nạp dữ liệu thẳng vào bộ nhớ dữ liệu của CPU. |
+| Waveform chỉ hiện vài chu kỳ | Bấm **Zoom Full** hoặc gõ `wave zoom full`. |
+| Bảng tổng kết có dòng `test_add_sub` thừa | Do chạy mô phỏng ngoài `run.do` (ví dụ từ Quartus) mà không chọn test. Chạy lại `do run.do`: script tự xóa bảng cũ trước khi chạy. |
 
-Kết quả: **9/9 PASS** và **coverage 96/96 bin (100%)**.
-
-## Ghi chú
-- **Quartus:** xem hướng dẫn chi tiết ở [`quartus/README.md`](quartus/README.md). Tóm tắt: `quartus/arm_single_cycle.qpf` đã khai báo các file trong `rtl/`. `imem.sv` nạp `memfile.dat` (chương trình mẫu của sách) từ thư mục project, nên `quartus/memfile.dat` đã có sẵn. Muốn nạp chương trình khác thì chép `tests/<test>/program.hex` đè lên `memfile.dat`.
-- **Thanh ghi:** register file không có reset, nên mỗi chương trình phải khởi tạo thanh ghi trước khi dùng. Ví dụ `AND R0, R0, #0` ra 0; còn `SUB R0, R0, R0` vẫn ra X.
-- **Viết test mới:** tạo `tests/test_xxx/program.hex` (mỗi dòng 1 lệnh hex, kết thúc bằng `EAFFFFFE` = `done: B done`). Thêm `data.hex` (64 dòng, có thể toàn 0) và `expect.txt` (nếu cần), theo mẫu các test có sẵn. Rồi chạy `do run.do test_xxx`.
+## 10. Chạy bằng Quartus (tùy chọn)
+Biên dịch RTL và gọi ModelSim từ Quartus: xem [`quartus/README.md`](quartus/README.md).

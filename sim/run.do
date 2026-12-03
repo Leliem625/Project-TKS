@@ -20,7 +20,7 @@ vlog -sv ../tb/driver.sv ../tb/monitor.sv ../tb/reference_model.sv \
 
 file mkdir results
 file mkdir results/waveforms
-if {[llength $TESTS] > 1} { file delete -force results/summary.txt }
+file delete -force results/summary.txt
 if {[catch {batch_mode} bm]} { set bm 0 }
 
 foreach t $TESTS {
