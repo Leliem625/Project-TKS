@@ -16,6 +16,6 @@ iverilog -g2012 -o work/tb.vvp \
 
 [ "$1" = "all" ] && rm -f results/summary.txt
 for t in $RUN; do
-  vvp -n work/tb.vvp +TEST=$t $2 | grep -v "^WARNING\|readmemh: Unable to open memfile"
+  vvp -n work/tb.vvp +TEST=$t +APPEND $2 | grep -v "^WARNING\|readmemh: Unable to open memfile"
 done
 [ "$1" = "all" ] && echo "" && cat results/summary.txt

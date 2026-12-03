@@ -25,7 +25,7 @@ if {[catch {batch_mode} bm]} { set bm 0 }
 
 foreach t $TESTS {
   catch {quit -sim}
-  vsim -suppress 7061 -voptargs=+acc -wlf results/waveforms/$t.wlf work.tb_top +TEST=$t
+  vsim -suppress 7061 -voptargs=+acc -wlf results/waveforms/$t.wlf work.tb_top +TEST=$t +APPEND
   if {!$bm} { catch {do wave.do} } else { catch {log -r /*} }
   run -all
 }

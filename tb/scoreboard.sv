@@ -96,7 +96,7 @@ module scoreboard;
 
   task automatic report(input string test, input int cycles, input string why_stop);
     int    fd;
-    string verdict;
+    string verdict, mode;
     if (n_fail == 0 && n_checked > 0) verdict = "PASS";
     else                              verdict = "FAIL";
     $display("");
@@ -108,7 +108,9 @@ module scoreboard;
     if (n_fail) $display("  loi dau tien       : %s", first_err);
     $display("  log tung lenh      : %s/%s_trace.log", tb_top.outdir, test);
     $display("==================================================================");
-    fd = $fopen({tb_top.outdir, "/summary.txt"}, "a");
+    if ($test$plusargs("APPEND")) mode = "a";
+    else                          mode = "w";
+    fd = $fopen({tb_top.outdir, "/summary.txt"}, mode);
     if (fd != 0) begin
       $fdisplay(fd, "%-4s  %-22s lenh=%-5d expect=%-3d loi=%-4d %s", verdict, test,
                 n_checked, n_expect, n_fail, why_stop);

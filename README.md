@@ -133,7 +133,7 @@ Kết quả in ra ngay trong Command Prompt; waveform vẫn được lưu vào `
 | `[DRIVER] LOI: khong mo duoc ../tests/...` | Sai tên test, hoặc không chạy từ thư mục `sim`. |
 | Lỗi `(vsim-7061)` khi tự gõ lệnh `vsim` | Thêm cờ `-suppress 7061` như trong `run.do`. Lỗi này xuất hiện vì testbench nạp dữ liệu thẳng vào bộ nhớ dữ liệu của CPU. |
 | Waveform chỉ hiện vài chu kỳ | Bấm **Zoom Full** hoặc gõ `wave zoom full`. |
-| Bảng tổng kết có dòng `test_add_sub` thừa | Do chạy mô phỏng ngoài `run.do` (ví dụ từ Quartus) mà không chọn test. Chạy lại `do run.do`: script tự xóa bảng cũ trước khi chạy. |
+| Bảng tổng kết chỉ có `test_add_sub` | Mô phỏng được chạy ngoài `run.do` (ví dụ từ Quartus) mà không chọn test, nên testbench chạy test mặc định `test_add_sub`. Chọn test bằng `+TEST=<tên>` hoặc dùng `do run.do`. |
 
 ## 10. Chạy bằng Quartus (tùy chọn)
 Biên dịch RTL và gọi ModelSim từ Quartus: xem [`quartus/README.md`](quartus/README.md).
