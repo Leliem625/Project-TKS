@@ -5,13 +5,13 @@ Project Quartus đã có sẵn trong thư mục này. Bạn chỉ cần mở ra,
 | File | Nội dung |
 |---|---|
 | `arm_single_cycle.qpf` | file project, mở bằng Quartus |
-| `arm_single_cycle.qsf` | cấu hình: top-level `top` + 12 file trong `../rtl/` |
+| `arm_single_cycle.qsf` | cấu hình: top-level `top` + 12 file thiết kế trong `project/` (thư mục cha `../`) |
 | `memfile.dat` | chương trình nạp vào imem khi tổng hợp (mặc định là chương trình mẫu của sách, Figure 7.60) |
 
 ## 1. Mở project
 - Mở Quartus, chọn **File → Open Project…**, rồi chọn `quartus/arm_single_cycle.qpf`.
 - Các file RTL đã được khai báo sẵn. Bạn có thể kiểm tra ở **Project → Add/Remove Files in Project**.
-- **Không** thêm các file trong `tb/` vào project. Testbench chỉ dùng để mô phỏng; Quartus không tổng hợp được `$display` hay `#delay`.
+- **Không** thêm các file trong `testbench/` vào project. Testbench chỉ dùng để mô phỏng; Quartus không tổng hợp được `$display` hay `#delay`.
 
 ## 2. Chọn chip FPGA
 Project chưa chọn chip. Vào **Assignments → Device…** và chọn đúng chip trên board của bạn:
@@ -32,9 +32,9 @@ Nếu không có board và chỉ cần biên dịch để lấy báo cáo, chọ
 - Muốn xem mạch đã tổng hợp: **Tools → Netlist Viewers → RTL Viewer**. Bạn sẽ thấy controller và datapath giống Figure 7.13 trong sách.
 
 ## 4. Đổi chương trình trong imem
-`rtl/imem.sv` đọc `memfile.dat` trong **thư mục project**, tức thư mục này. Muốn nạp chương trình khác, chép `program.hex` của test đó đè lên `memfile.dat` rồi biên dịch lại. Ví dụ (Windows, đứng ở thư mục gốc `ARM_Verification`):
+`project/imem.sv` đọc `memfile.dat` trong **thư mục project Quartus**, tức thư mục này. Muốn nạp chương trình khác, chép `program.hex` của test đó đè lên `memfile.dat` rồi biên dịch lại. Ví dụ (Windows, đứng ở thư mục gốc của repo):
 ```
-copy tests\test_branch\program.hex quartus\memfile.dat
+copy testbench\tests\test_branch\program.hex project\quartus\memfile.dat
 ```
 
 ## 5. Lưu ý về số chân
@@ -55,7 +55,7 @@ Sau đó gán chân bằng **Assignments → Pin Planner**, rồi nạp bằng *
 
 ## 6. Mô phỏng bằng ModelSim mở từ Quartus
 
-Testbench **đã được khai báo sẵn** trong `arm_single_cycle.qsf`: test bench tên `tb_top`, instance `dut`, 7 file trong `../tb/` theo đúng thứ tự (`tb_pkg.sv` đứng đầu). Bạn chỉ cần chọn trình mô phỏng rồi chạy.
+Testbench **đã được khai báo sẵn** trong `arm_single_cycle.qsf`: test bench tên `tb_top`, instance `dut`, 7 file trong `testbench/` theo đúng thứ tự (`tb_pkg.sv` đứng đầu). Bạn chỉ cần chọn trình mô phỏng rồi chạy.
 
 **Bước 1: chọn ModelSim** (làm một lần)
 - Vào **Assignments → Settings → EDA Tool Settings → Simulation**.
@@ -77,21 +77,21 @@ Testbench **đã được khai báo sẵn** trong `arm_single_cycle.qsf`: test b
 Gõ vào Transcript:
 ```
 vsim -suppress 7061 -voptargs=+acc work.tb_top +TEST=test_branch
-do ../../../sim/wave.do
+do ../../../../testbench/wave.do
 run -all
 wave zoom full
 ```
-Thay `test_branch` bằng tên bất kỳ thư mục nào trong `tests/`.
+Thay `test_branch` bằng tên bất kỳ thư mục nào trong `testbench/tests/`.
 
 **Ghi chú**
-- Quartus chạy ModelSim trong thư mục `quartus/simulation/modelsim/`. Testbench tự tìm thư mục `tests/` (thử `../tests/`, rồi `../../../tests/`…). Nếu không tạo được `results/`, file kết quả được ghi ngay trong thư mục đang chạy.
-- Nếu ModelSim báo lỗi `(vopt-7061)` hoặc `(vsim-7061) Variable 'RAM' driven in an always_ff block…`: đây là do testbench nạp `data.hex` thẳng vào `dmem`. Gõ lệnh ở Bước 3 với thêm `-suppress 7061`: `vsim -suppress 7061 -voptargs=+acc work.tb_top +TEST=test_add_sub` (`run.do` trong `sim/` đã có sẵn cờ này).
-- **Không** thêm các file `tb/*.sv` bằng *Project → Add Files*. Như vậy Quartus sẽ đem testbench đi tổng hợp và báo lỗi. Testbench chỉ được khai báo trong mục Test Benches như trên.
+- Quartus chạy ModelSim trong thư mục `project/quartus/simulation/modelsim/`. Testbench tự tìm thư mục `testbench/tests/` (thử `testbench/tests/`, rồi `../../../../testbench/tests/`…). Nếu không tạo được `results/`, file kết quả được ghi ngay trong thư mục đang chạy.
+- Nếu ModelSim báo lỗi `(vopt-7061)` hoặc `(vsim-7061) Variable 'RAM' driven in an always_ff block…`: đây là do testbench nạp `data.hex` thẳng vào `dmem`. Gõ lệnh ở Bước 3 với thêm `-suppress 7061`: `vsim -suppress 7061 -voptargs=+acc work.tb_top +TEST=test_add_sub` (`run.do` ở thư mục gốc đã có sẵn cờ này).
+- **Không** thêm các file `testbench/*.sv` bằng *Project → Add Files*. Như vậy Quartus sẽ đem testbench đi tổng hợp và báo lỗi. Testbench chỉ được khai báo trong mục Test Benches như trên.
 
 ## 7. Mô phỏng riêng (không qua Quartus)
-Bạn vẫn có thể chạy ModelSim **riêng** trong thư mục `sim/` (xem `README_RUN.md` ở thư mục gốc):
+Bạn vẫn có thể chạy ModelSim **riêng** ở thư mục gốc của repo (xem `README_RUN.md`):
 ```
-cd sim
+cd C:/Project-TKS
 do run.do               ;# chạy tất cả 9 test
 do run.do test_branch   ;# chạy 1 test
 ```

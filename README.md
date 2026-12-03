@@ -7,30 +7,31 @@ Project cuối kỳ môn Thiết kế số và Vi xử lý: kiểm chứng CPU A
 |---|---|
 | [`README_RUN.md`](README_RUN.md) | Hướng dẫn chạy mô phỏng từng bước trên Windows / ModelSim |
 | [`README_TESTBENCH.md`](README_TESTBENCH.md) | Mô tả testbench, danh sách test, cách thêm test mới |
-| [`quartus/README.md`](quartus/README.md) | Biên dịch RTL bằng Quartus (tùy chọn) |
+| [`project/quartus/README.md`](project/quartus/README.md) | Biên dịch RTL bằng Quartus (tùy chọn) |
 
 ## Chạy nhanh
 Trong cửa sổ Transcript của ModelSim:
 ```
-cd C:/Project-TKS/sim
+cd C:/Project-TKS
 do run.do
 ```
 Kết quả mong đợi: bảng TONG KET 9 test đều PASS.
 
-## Cấu trúc
+## Cấu trúc (theo yêu cầu nộp bài)
 ```
 Project-TKS/
-├── README.md               file này
-├── README_RUN.md           hướng dẫn chạy
-├── README_TESTBENCH.md     mô tả testbench và các test
-├── rtl/                    CPU cần kiểm chứng (HDL Example 7.1–7.15)
+├── project/                mã nguồn thiết kế: CPU ARM single-cycle (HDL Example 7.1–7.15)
 │   ├── top.sv  arm.sv  imem.sv  dmem.sv
 │   ├── controller/         controller.sv  decoder.sv  condlogic.sv
-│   └── datapath/           datapath.sv  alu.sv  regfile.sv  extend.sv  building_blocks.sv
-├── tb/                     testbench
+│   ├── datapath/           datapath.sv  alu.sv  regfile.sv  extend.sv  building_blocks.sv
+│   └── quartus/            project Quartus + README (tùy chọn)
+├── testbench/              môi trường kiểm thử
 │   ├── tb_pkg.sv  tb_top.sv
-│   └── driver.sv  monitor.sv  reference_model.sv  scoreboard.sv  coverage.sv
-├── tests/                  9 test, mỗi test: program.s  program.hex  data.hex  expect.txt
-├── sim/                    run.do  wave.do  view.do  memfile.dat  (chạy ModelSim ở đây)
-└── quartus/                project Quartus + README
+│   ├── driver.sv  monitor.sv  reference_model.sv  scoreboard.sv  coverage.sv
+│   ├── tests/              9 test, mỗi test: program.s  program.hex  data.hex  expect.txt
+│   └── wave.do  view.do  memfile.dat
+├── run.do                  script chạy mô phỏng (chạy ở thư mục gốc)
+├── README.md               file này
+├── README_RUN.md           hướng dẫn chạy
+└── README_TESTBENCH.md     mô tả testbench và các test
 ```

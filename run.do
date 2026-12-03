@@ -8,15 +8,16 @@ catch {quit -sim}
 if {[file exists work]} { catch {vdel -lib work -all} }
 if {![file exists work]} { vlib work }
 vmap work work
-vlog -sv ../tb/tb_pkg.sv
-vlog -sv ../rtl/datapath/building_blocks.sv ../rtl/datapath/alu.sv \
-         ../rtl/datapath/extend.sv ../rtl/datapath/regfile.sv \
-         ../rtl/datapath/datapath.sv \
-         ../rtl/controller/decoder.sv ../rtl/controller/condlogic.sv \
-         ../rtl/controller/controller.sv \
-         ../rtl/arm.sv ../rtl/imem.sv ../rtl/dmem.sv ../rtl/top.sv
-vlog -sv ../tb/driver.sv ../tb/monitor.sv ../tb/reference_model.sv \
-         ../tb/scoreboard.sv ../tb/coverage.sv ../tb/tb_top.sv
+file copy -force testbench/memfile.dat memfile.dat
+vlog -sv testbench/tb_pkg.sv
+vlog -sv project/datapath/building_blocks.sv project/datapath/alu.sv \
+         project/datapath/extend.sv project/datapath/regfile.sv \
+         project/datapath/datapath.sv \
+         project/controller/decoder.sv project/controller/condlogic.sv \
+         project/controller/controller.sv \
+         project/arm.sv project/imem.sv project/dmem.sv project/top.sv
+vlog -sv testbench/driver.sv testbench/monitor.sv testbench/reference_model.sv \
+         testbench/scoreboard.sv testbench/coverage.sv testbench/tb_top.sv
 
 file mkdir results
 file mkdir results/waveforms
@@ -26,7 +27,7 @@ if {[catch {batch_mode} bm]} { set bm 0 }
 foreach t $TESTS {
   catch {quit -sim}
   vsim -suppress 7061 -voptargs=+acc -wlf results/waveforms/$t.wlf work.tb_top +TEST=$t +APPEND
-  if {!$bm} { catch {do wave.do} } else { catch {log -r /*} }
+  if {!$bm} { catch {do testbench/wave.do} } else { catch {log -r /*} }
   run -all
 }
 if {!$bm} { catch {wave zoom full} }
@@ -38,4 +39,4 @@ if {[file exists results/summary.txt]} {
   echo [read $f]
   close $f
 }
-echo "Waveform: results/waveforms/<test>.wlf   (xem lai: do view.do <test>)"
+echo "Waveform: results/waveforms/<test>.wlf   (xem lai: do testbench/view.do <test>)"

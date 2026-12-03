@@ -1,13 +1,13 @@
 # README_TESTBENCH – Mô tả testbench và các test
 
-Testbench kiểm chứng CPU ARM single-cycle (`rtl/`) theo mô hình **Driver – Monitor – Reference Model – Scoreboard**, viết bằng SystemVerilog, không dùng UVM, chạy được trên ModelSim Intel FPGA 10.5b. Cách chạy xem `README_RUN.md`.
+Testbench (thư mục `testbench/`) kiểm chứng CPU ARM single-cycle (`project/`) theo mô hình **Driver – Monitor – Reference Model – Scoreboard**, viết bằng SystemVerilog, không dùng UVM, chạy được trên ModelSim Intel FPGA 10.5b. Cách chạy xem `README_RUN.md`.
 
 ## 1. Kiến trúc
 ```
-            tests/<test>/program.hex, data.hex, expect.txt
+        testbench/tests/<test>/program.hex, data.hex, expect.txt
                  |                         |
                  v                         v
-   Driver ---> DUT (rtl/top) ---> Monitor  Reference Model (ISS doc lap)
+   Driver ---> DUT (project/top) --> Monitor  Reference Model (ISS doc lap)
   (clk, reset,                      |               |
    nap imem/dmem)              dut_tr (cpu_tr_t)  exp_tr (cpu_tr_t)
                                     |               |
@@ -21,7 +21,7 @@ Mỗi chu kỳ clock CPU thực thi một lệnh. Ở **cạnh xuống** của c
 3. Scoreboard so sánh hai kết quả;
 4. Coverage ghi nhận lệnh vừa chạy.
 
-## 2. Các file trong `tb/`
+## 2. Các file trong `testbench/`
 | File | Vai trò |
 |---|---|
 | `tb_pkg.sv` | Hằng số (lệnh dừng `0xEAFFFFFE`, `MAX_CYCLES = 5000`, bộ nhớ 64 word), struct transaction `cpu_tr_t`, hàm phân loại lệnh và dịch ngược mã máy ra hợp ngữ để in log |
@@ -40,7 +40,7 @@ Một test PASS khi qua cả ba lớp kiểm tra:
 
 Test dừng khi gặp lệnh `done: B done` (`0xEAFFFFFE`, nhảy tại chỗ). Test bị coi là FAIL nếu chạy quá `MAX_CYCLES` chu kỳ hoặc có lỗi; testbench dừng sớm khi có quá 50 lỗi.
 
-## 4. Danh sách test (`tests/`)
+## 4. Danh sách test (`testbench/tests/`)
 | Test | Kiểm tra | Kết quả cuối chính |
 |---|---|---|
 | `test_book` | Chương trình mẫu Figure 7.60 của giáo trình, dùng đủ loại lệnh | Mem[0x64] = 7 |
@@ -73,11 +73,11 @@ MAX_CYCLES 2000     (tuy chon) doi gioi han so chu ky
 ```
 
 ## 6. Thêm một test mới
-1. Tạo thư mục `tests/test_xxx/`.
+1. Tạo thư mục `testbench/tests/test_xxx/`.
 2. Viết `program.s`, rồi viết `program.hex` (64 dòng) với lệnh cuối là `EAFFFFFE`.
 3. Lệnh đầu tiên phải cho cùng kết quả dù chạy nhiều lần, ví dụ `SUB R0, R15, R15` hoặc `AND R0, R0, #0`, vì CPU thực thi lệnh ở địa chỉ 0 trong lúc reset và thanh ghi không có reset.
 4. Tạo `data.hex` (64 dòng) và `expect.txt`.
-5. Chạy `do run.do test_xxx`. Muốn đưa vào lượt chạy chung thì thêm tên test vào danh sách `ALL_TESTS` trong `sim/run.do`.
+5. Chạy `do run.do test_xxx`. Muốn đưa vào lượt chạy chung thì thêm tên test vào danh sách `ALL_TESTS` trong `run.do`.
 
 ## 7. Tham số dòng lệnh của testbench
 | Tham số | Ý nghĩa |
@@ -86,13 +86,13 @@ MAX_CYCLES 2000     (tuy chon) doi gioi han so chu ky
 | `+APPEND` | Nối kết quả vào `summary.txt` thay vì ghi đè (`run.do` dùng khi chạy nhiều test) |
 | `+VERBOSE` | In từng lệnh ra Transcript |
 | `+OUTDIR=<thư mục>` | Nơi ghi kết quả; mặc định `results` |
-| `+TESTDIR=<thư mục>` | Thư mục chứa các test; mặc định testbench tự tìm `tests/` |
+| `+TESTDIR=<thư mục>` | Thư mục chứa các test; mặc định testbench tự tìm `testbench/tests/` |
 | `+VCD` | Ghi thêm file dạng sóng VCD |
 
-## 8. File kết quả (`sim/results/`)
+## 8. File kết quả (`results/` ở thư mục gốc)
 | File | Nội dung |
 |---|---|
 | `summary.txt` | Mỗi test 1 dòng PASS/FAIL |
 | `<test>_trace.log` | Từng lệnh đã chạy: PC, mã máy, hợp ngữ, NZCV, thanh ghi/ô nhớ được ghi, PCNext |
 | `<test>_coverage.txt` | Số lần trúng của 96 bin coverage |
-| `waveforms/<test>.wlf` | Dạng sóng ModelSim, mở bằng `do view.do <test>` |
+| `waveforms/<test>.wlf` | Dạng sóng ModelSim, mở bằng `do testbench/view.do <test>` |

@@ -5,7 +5,7 @@ if {![file exists $W]} {
 } else {
   catch {dataset close $T}
   dataset open $W $T
-  set f [open wave.do r]
+  set f [open testbench/wave.do r]
   set lines [split [read $f] "\n"]
   close $f
   foreach l $lines {

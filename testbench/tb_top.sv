@@ -31,9 +31,9 @@ module tb_top;
   task automatic find_tests_dir();
     string cand [0:3];
     int    fd;
-    cand[0] = "../tests/";
-    cand[1] = "../../../tests/";
-    cand[2] = "../../tests/";
+    cand[0] = "testbench/tests/";
+    cand[1] = "../../../../testbench/tests/";
+    cand[2] = "../testbench/tests/";
     cand[3] = "tests/";
     tdir = cand[0];
     for (int k = 0; k < 4; k++) begin

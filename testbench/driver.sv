@@ -32,7 +32,7 @@ module driver(output logic clk,
     path = {tb_top.tdir, test, "/program.hex"};
     fd = $fopen(path, "r");
     if (fd == 0) begin
-      $display("[DRIVER] LOI: khong mo duoc %s  (sai ten test, hoac khong chay tu thu muc sim/)", path);
+      $display("[DRIVER] LOI: khong mo duoc %s  (sai ten test, hoac khong chay tu thu muc goc cua project)", path);
       $finish;
     end
     $fclose(fd);
